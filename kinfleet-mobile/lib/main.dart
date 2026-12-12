@@ -11,8 +11,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Kinfleet',
       theme: ThemeData(
+        // Resolves to SF Pro Display on iOS/macOS; falls back to the platform
+        // default (Roboto) elsewhere. SF Pro can't be bundled on other platforms.
+        fontFamily: 'CupertinoSystemDisplay',
         // This is the theme of your application.
         //
         // TRY THIS: Try running your application with "flutter run". You'll see
