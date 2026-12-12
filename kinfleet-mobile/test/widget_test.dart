@@ -1,30 +1,49 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:kinfleet_mobile/api.dart';
 import 'package:kinfleet_mobile/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('shows Connected when the backend is healthy', (tester) async {
+    await tester.pumpWidget(KinfleetApp(checkHealth: () async {}));
+    expect(find.text('Checking backend…'), findsOneWidget);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Kinfleet'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('shows the error when the backend is down', (tester) async {
+    await tester.pumpWidget(
+      KinfleetApp(
+        checkHealth: () async => throw ApiException('Cannot reach backend'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cannot reach backend'), findsOneWidget);
+    expect(find.text('Connected'), findsNothing);
+  });
+
+  testWidgets('refresh button checks again', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      KinfleetApp(
+        checkHealth: () async {
+          calls++;
+          if (calls == 1) throw ApiException('Cannot reach backend');
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Cannot reach backend'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pumpAndSettle();
+
+    expect(calls, 2);
+    expect(find.text('Connected'), findsOneWidget);
   });
 }
