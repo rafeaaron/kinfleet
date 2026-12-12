@@ -7,7 +7,7 @@ import (
 )
 
 func TestCORS(t *testing.T) {
-	h := WithCORS("http://localhost:3000", NewRouter())
+	h := WithCORS("http://localhost:3000", NewRouter(nil))
 
 	t.Run("allowed origin", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/health", nil)
