@@ -1,0 +1,3 @@
+.env
+# the built binary only (not the cmd/server directory)
+/server
