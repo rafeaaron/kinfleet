@@ -16,6 +16,7 @@ class KinfleetApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Kinfleet',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         // Resolves to SF Pro Display on iOS/macOS; falls back to the platform
         // default (Roboto) elsewhere. SF Pro can't be bundled on other platforms.
